@@ -66,8 +66,9 @@ Kali kept getting "Destination Host Unreachable" when pinging the Windows VM.
 **Solution:** Discovered that Windows Defender Firewall was blocking ICMP echo requests. Turned off the firewall for Private and Public networks, and the ping succeeded.
 
 ## What I Learned
-Through this project, I learned the difference between standard NAT and a NAT Network in VirtualBox. I also gained hands-on experience in configuring static IPv4 addresses on both Linux and Windows, troubleshooting network connectivity issues, and understanding the importance of taking VM snapshots before conducting security tests.
+**Network Segmentation & Attack Surface**: Transitioning from standard NAT to a custom NAT Network (10.0.0.0/24) effectively isolated the lab environment. This setup mimics a real-world internal network segment, allowing for multi-VM interaction while preventing the target (Windows 10) from being exposed to the host's broader network.
 
+**NetworkManager (nmcli) & DAD Conflict**: Encountered a known edge case with Kali Linux 2026.2 and VirtualBox 7 where static IP assignment caused a connectivity drop. Resolved by disabling Duplicate Address Detection (DAD) via nmcli (ipv4.dad-timeout 0), demonstrating the need to understand underlying Linux network daemons rather than relying solely on GUIs.
 ## Author
 **Khatija Fatima**
 
