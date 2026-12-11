@@ -70,5 +70,4 @@ Through this project, I learned the difference between standard NAT and a NAT Ne
 
 ## Author
 **Khatija Fatima**
-Cybersecurity Intern
-https://www.linkedin.com/in/khatija-fatima-0ba150327/
+
