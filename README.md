@@ -1,74 +1,230 @@
 # Cybersecurity Lab Environment Setup
 
-**Building an isolated virtual lab for penetration testing and ethical hacking practice**
+### Building an Isolated Virtual Lab for Penetration Testing and Ethical Hacking Practice
 
-## Project Overview
-This project focuses on setting up a virtual cybersecurity and penetration-testing laboratory using VirtualBox, Kali Linux, and a Windows 10 target machine. The purpose is to create a controlled environment where network scanning, reconnaissance, and other security-testing activities can be performed safely and repeatedly.
+![Platform](https://img.shields.io/badge/Platform-VirtualBox-blue)
+![Attacker](https://img.shields.io/badge/Attacker-Kali%20Linux-557C94)
+![Target](https://img.shields.io/badge/Target-Windows%2010-0078D4)
+![Network](https://img.shields.io/badge/Network-NAT%20Network-green)
+![Status](https://img.shields.io/badge/Status-Completed-success)
 
-## Pre-existing Setup
-I already had Oracle VirtualBox, Kali Linux, and a Windows 10 Client VM installed on my host machine from previous personal lab projects. For this specific project, I utilized my existing VMs and re-configured their network settings to meet the requirements of the Networkwalks lab environment (NAT Network).
+---
 
-## Objectives
-- Create a private NAT Network for the lab.
-- Configure static IP addresses for both Kali and Windows.
-- Verify connectivity (Ping tests) between all VMs.
-- Take a clean snapshot for recovery.
+## 1. Project Overview
 
-## Lab Configuration (My Setup)
+This project involved configuring an isolated virtual cybersecurity laboratory using Oracle VirtualBox, Kali Linux, and Windows 10.
+
+The environment was designed to simulate a small internal network consisting of an attacker machine and a target machine. A dedicated NAT Network was configured to enable communication between the virtual machines while maintaining separation from the host machine's broader network.
+
+The lab provides a controlled environment for practicing network reconnaissance, scanning, penetration testing, and other cybersecurity exercises.
+
+## 2. Existing Environment
+
+Oracle VirtualBox, Kali Linux, and a Windows 10 Client VM were already installed on my host machine from previous personal lab projects.
+
+For this assignment, I reused the existing virtual machines and reconfigured their network settings to meet the Networkwalks lab requirements.
+
+This involved creating a custom NAT Network, assigning static IP addresses, verifying connectivity, and establishing clean snapshots for future exercises.
+
+## 3. Lab Architecture
+
+The following diagram illustrates the configured virtual network:
+
+```text
+                 HOST MACHINE
+                       |
+                Oracle VirtualBox
+                       |
+                NAT Network
+                 10.0.0.0/24
+                       |
+              +--------+--------+
+              |                 |
+         Kali Linux          Windows 10
+         10.0.0.2            10.0.0.10
+         ATTACKER             TARGET
+              |                 |
+              +--------+--------+
+                       |
+                Network Testing
+```
+
+Both virtual machines operate within the same subnet, allowing controlled communication and testing.
+
+## 4. Lab Configuration
+
 | Component | Configuration |
-| :--- | :--- |
-| Host OS | [Your Laptop OS, e.g., Windows 11] |
-| Host RAM | [Your Laptop RAM, e.g., 16 GB] |
-| Hypervisor | VirtualBox [Your Version, e.g., 7.0] |
-| Attacker OS | Kali Linux 2026.2 |
-| Target OS | Windows 10 |
-| Virtual Network | NAT Network |
-| Network Address | 10.0.0.0/24 |
+|---|---|
+| Hypervisor | Oracle VirtualBox |
+| Attacker Machine | Kali Linux 2026.2 |
+| Target Machine | Windows 10 Client |
+| Network Mode | NAT Network |
+| Network Name | NatNetwork |
+| Network Subnet | 10.0.0.0/24 |
 | Kali IP Address | 10.0.0.2/24 |
 | Windows IP Address | 10.0.0.10/24 |
 | Default Gateway | 10.0.0.1 |
 | DNS Server | 8.8.8.8 |
 
-## Lab Setup Procedure
-**Step 1: VirtualBox Network Setup**
-Created a dedicated NAT Network named `NatNetwork` with the subnet `10.0.0.0/24`. This allows the VMs to communicate with each other while still having internet access.
+## 5. Implementation Summary
 
-**Step 2: Kali Linux Setup**
-Imported the Kali Linux VM. Set the network adapter to the NAT Network. Configured a manual static IP (`10.0.0.2`), gateway (`10.0.0.1`), and DNS (`8.8.8.8`). Shared a `/downloads` folder from the host machine.
+### Step 1 – VirtualBox Network Configuration
 
-**Step 3: Windows 10 Target Setup**
-Configured my existing Windows 10 VM onto the same NAT Network. Set the static IP to `10.0.0.10`, gateway `10.0.0.1`, and DNS `8.8.8.8`. Turned off the Windows Firewall to allow ICMP (ping) requests.
+Created a dedicated NAT Network named `NatNetwork` using the subnet `10.0.0.0/24`.
 
-**Step 4: Snapshots**
-Shut down both VMs and took a clean snapshot of each to preserve this baseline configuration for future labs.
+Configured the virtual machines to use this network to enable communication between the attacker and target systems.
 
+### Step 2 – Kali Linux Configuration
 
-## Lab Verification
-| Test | Command | Result |
-| :--- | :--- | :--- |
-| Check IP address | `ip a` (on Kali) | `10.0.0.2` displayed |
-| Windows to Kali | `ping 10.0.0.2` (on Windows) | Successful replies |
-| Kali to Windows | `ping 10.0.0.10` (on Kali) | Successful replies |
-| Internet Access | Open Firefox on Kali | Google loaded successfully |
+Configured the Kali Linux virtual machine with:
 
+- Static IP: `10.0.0.2`
+- Subnet: `/24`
+- Gateway: `10.0.0.1`
+- DNS: `8.8.8.8`
 
+Also configured a shared Downloads folder between the host and Kali Linux for transferring lab resources.
 
-## Problems Encountered & Solutions
-**Problem 1: Kali 2026 Internet Issue**
-After setting the static IP, Kali lost internet connectivity due to a known VirtualBox bug with Kali 2026+.
-**Solution:** Ran the following commands in the Kali terminal:
-`sudo nmcli connection modify "Wired connection 1" ipv4.dad-timeout 0`
-`sudo nmcli connection down "Wired connection 1"`
-`sudo nmcli connection up "Wired connection 1"`
+### Step 3 – Windows 10 Target Configuration
 
-**Problem 2: Kali could not ping Windows**
-Kali kept getting "Destination Host Unreachable" when pinging the Windows VM.
-**Solution:** Discovered that Windows Defender Firewall was blocking ICMP echo requests. Turned off the firewall for Private and Public networks, and the ping succeeded.
+Connected the existing Windows 10 virtual machine to the same NAT Network.
 
-## What I Learned
-**Network Segmentation & Attack Surface**: Transitioning from standard NAT to a custom NAT Network (10.0.0.0/24) effectively isolated the lab environment. This setup mimics a real-world internal network segment, allowing for multi-VM interaction while preventing the target (Windows 10) from being exposed to the host's broader network.
+Configured:
 
-**NetworkManager (nmcli) & DAD Conflict**: Encountered a known edge case with Kali Linux 2026.2 and VirtualBox 7 where static IP assignment caused a connectivity drop. Resolved by disabling Duplicate Address Detection (DAD) via nmcli (ipv4.dad-timeout 0), demonstrating the need to understand underlying Linux network daemons rather than relying solely on GUIs.
-## Author
-**Khatija Fatima**
+- Static IP: `10.0.0.10`
+- Subnet: `/24`
+- Gateway: `10.0.0.1`
+- DNS: `8.8.8.8`
 
+Adjusted Windows Defender Firewall settings to permit ICMP ping testing during the lab setup.
+
+### Step 4 – Snapshot Configuration
+
+Shut down both virtual machines and created snapshots to preserve the configured lab environment.
+
+These snapshots provide a recovery point for subsequent cybersecurity exercises.
+
+## 6. Network Verification
+
+Connectivity was tested in both directions to confirm communication between the virtual machines.
+
+| Verification | Command | Expected Result |
+|---|---|---|
+| Kali IP Configuration | `ip a` | `10.0.0.2` |
+| Windows IP Configuration | `ipconfig` | `10.0.0.10` |
+| Kali to Windows | `ping 10.0.0.10` | Successful replies |
+| Windows to Kali | `ping 10.0.0.2` | Successful replies |
+| Internet Connectivity | Open Firefox on Kali | Google loads successfully |
+
+### Evidence 1 – Kali Linux to Windows 10
+
+The screenshot below demonstrates successful ICMP communication from the Kali Linux attacker machine to the Windows 10 target.
+
+![Kali Linux Ping Test](Screenshots/Kali_ping.png)
+
+### Evidence 2 – Windows 10 to Kali Linux
+
+The screenshot below demonstrates successful ICMP communication in the reverse direction.
+
+![Windows Ping Test](Screenshots/Windows_ping.png)
+
+## 7. Troubleshooting & Resolutions
+
+### Issue 1 – Kali Linux Internet Connectivity
+
+**Problem:**
+
+After configuring the static IP address, Kali Linux experienced internet connectivity issues.
+
+**Investigation and Resolution:**
+
+Used NetworkManager to modify the connection's Duplicate Address Detection timeout setting.
+
+```bash
+sudo nmcli connection modify "Wired connection 1" ipv4.dad-timeout 0
+
+sudo nmcli connection down "Wired connection 1"
+
+sudo nmcli connection up "Wired connection 1"
+```
+
+**Result:**
+
+Restored network connectivity and verified internet access through Firefox.
+
+### Issue 2 – Kali Linux Unable to Ping Windows
+
+**Problem:**
+
+Kali Linux was unable to communicate with the Windows target machine through ICMP ping requests.
+
+**Observed Behaviour:**
+
+Ping requests failed with connectivity errors, including `Destination Host Unreachable`.
+
+**Investigation and Resolution:**
+
+Identified Windows Defender Firewall as the source of the ICMP communication restriction.
+
+Adjusted firewall settings during the lab exercise to permit ping testing.
+
+**Result:**
+
+Successfully established bidirectional communication between both virtual machines.
+
+## 8. Key Learnings
+
+**Virtualization and Network Isolation**
+- Configuring virtual machines using Oracle VirtualBox.
+- Understanding NAT Network configuration.
+- Establishing communication between isolated virtual machines.
+
+**Network Configuration**
+- Assigning static IPv4 addresses.
+- Understanding subnet masks, gateways, and DNS.
+- Working with NetworkManager through `nmcli`.
+
+**Network Troubleshooting**
+- Diagnosing connectivity issues using ICMP.
+- Investigating firewall restrictions.
+- Verifying network connectivity between different operating systems.
+
+**Lab Management**
+- Configuring shared folders between host and guest systems.
+- Creating VM snapshots for recovery.
+- Maintaining a reusable cybersecurity testing environment.
+
+## 9. Repository Structure
+
+```text
+Cybersecurity-Lab-Setup/
+│
+├── README.md
+│
+├── Documentation/
+│   └── Lab-Configuration.md
+│
+└── Screenshots/
+    ├── Kali_ping.png
+    └── Windows_ping.png
+```
+
+## 10. Conclusion
+
+This project established a functional virtual cybersecurity laboratory consisting of Kali Linux and Windows 10 machines connected through a custom NAT Network.
+
+The successful bidirectional connectivity tests confirmed that the virtual machines could communicate within the configured environment.
+
+The lab now serves as a reusable foundation for subsequent cybersecurity exercises involving reconnaissance, network scanning, and penetration testing.
+
+## 11. Disclaimer
+
+This environment was configured for educational purposes as part of the Networkwalks Cybersecurity Training Program.
+
+All security testing activities are intended to be conducted within authorized and controlled lab environments.
+
+---
+
+**Author:** Khatija Fatima
+
+**Program:** Networkwalks Cybersecurity Training Program
